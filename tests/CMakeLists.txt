@@ -125,6 +125,7 @@ set(DISPATCH_C_TESTS
     queue_finalizer
     overcommit
     context_for_key
+    verify_current_queue
     after
     timer
     timer_short

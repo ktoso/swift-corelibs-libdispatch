@@ -141,6 +141,28 @@ dispatch_assert_queue_barrier(dispatch_queue_t dq)
 	_dispatch_assert_queue_barrier_fail(dq);
 }
 
+bool
+dispatch_verify_current_queue_4swiftonly(dispatch_queue_t dq)
+{
+	// Like dispatch_assert_queue(), but returns a bool rather than aborting on
+	// mismatch. For queue types this check does not understand (anything other
+	// than serial/concurrent lanes and workloops), return false rather than
+	// crashing, since callers use this as a precondition predicate.
+	unsigned long metatype = dx_metatype(dq);
+	if (unlikely(metatype != _DISPATCH_LANE_TYPE &&
+			metatype != _DISPATCH_WORKLOOP_TYPE)) {
+		return false;
+	}
+	uint64_t dq_state = os_atomic_load2o(dq, dq_state, relaxed);
+	if (_dq_state_drain_locked_by_self(dq_state)) {
+		return true;
+	}
+	if (_dispatch_thread_frame_find_queue(dq)) {
+		return true;
+	}
+	return false;
+}
+
 #pragma mark -
 #pragma mark _dispatch_set_priority_and_mach_voucher
 #if HAVE_PTHREAD_WORKQUEUE_QOS

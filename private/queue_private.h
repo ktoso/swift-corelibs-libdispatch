@@ -481,6 +481,34 @@ void
 dispatch_async_enforce_qos_class_f(dispatch_queue_t queue,
 		void *_Nullable context, dispatch_function_t work);
 
+/*!
+ * @function dispatch_verify_current_queue_4swiftonly
+ *
+ * @abstract
+ * Private SPI for use only by the Swift concurrency runtime.
+ *
+ * @discussion
+ * Similar to dispatch_assert_queue(), however rather than aborting when the
+ * current execution context is not the expected queue, returns false. Returns
+ * true if the current execution context is the specified queue (either because
+ * the queue is currently draining on this thread, or it is found in the
+ * current thread's queue frame chain).
+ *
+ * Returns false when called with a queue type that this check does not
+ * support (i.e. not a serial/concurrent lane or a workloop).
+ *
+ * @param queue
+ * The dispatch queue against which to check the current execution context.
+ * The result of passing NULL in this parameter is undefined.
+ *
+ * @result
+ * True if the current execution context is the given queue, false otherwise.
+ */
+API_AVAILABLE(macos(16.0), ios(19.0))
+DISPATCH_EXPORT DISPATCH_NONNULL1 DISPATCH_NOTHROW
+bool
+dispatch_verify_current_queue_4swiftonly(dispatch_queue_t queue);
+
 #ifdef __ANDROID__
 /*!
  * @function _dispatch_install_thread_detach_callback
