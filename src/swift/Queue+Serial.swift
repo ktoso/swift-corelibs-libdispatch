@@ -50,4 +50,24 @@ extension DispatchSerialQueue: SerialExecutor {
 	}
 }
 
+#if compiler(>=6.0)
+extension DispatchQueue: TaskExecutor {
+	// Use the older UnownedJob-based enqueue signature for TaskExecutor.
+	// DispatchSerialQueue inherits this class and also conforms to
+	// SerialExecutor with enqueue(_:consuming ExecutorJob). If both used
+	// the same signature, Swift would refuse the subclass conformance
+	// because methods declared in extensions can not be overridden
+	public func enqueue(_ job: UnownedJob) {
+		let executor = asUnownedTaskExecutor()
+		async {
+			job.runSynchronously(on: executor)
+		}
+	}
+
+	public func asUnownedTaskExecutor() -> UnownedTaskExecutor {
+		return UnownedTaskExecutor(ordinary: self)
+	}
+}
+#endif // compiler(>=6.0)
+
 #endif // compiler(>=5.9)
