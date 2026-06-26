@@ -485,7 +485,9 @@ dispatch_async_enforce_qos_class_f(dispatch_queue_t queue,
  * @function dispatch_verify_current_queue_4swiftonly
  *
  * @abstract
- * Private SPI for use only by the Swift concurrency runtime.
+ * Private SPI for use only by the Swift concurrency runtime when trying
+ * to warn about isolation mismatches that the compiler can't statically
+ * prove correctness of.
  *
  * @discussion
  * Similar to dispatch_assert_queue(), however rather than aborting when the
@@ -495,9 +497,11 @@ dispatch_async_enforce_qos_class_f(dispatch_queue_t queue,
  * current thread's queue frame chain).
  *
  * Returns false when called with a queue type that this check does not
- * support (i.e. not a serial/concurrent lane or a workloop).
+ * support.
  *
- * @param queue
+ * THIS SHOULD NOT BE USED BY ANYONE THAT IS NOT THE SWIFT CONCURRENCY RUNTIME.
+ *
+ * @param expected_queue
  * The dispatch queue against which to check the current execution context.
  * The result of passing NULL in this parameter is undefined.
  *
@@ -507,7 +511,7 @@ dispatch_async_enforce_qos_class_f(dispatch_queue_t queue,
 API_AVAILABLE(macos(16.0), ios(19.0))
 DISPATCH_EXPORT DISPATCH_NONNULL1 DISPATCH_NOTHROW
 bool
-dispatch_verify_current_queue_4swiftonly(dispatch_queue_t queue);
+dispatch_verify_current_queue_4swiftonly(dispatch_queue_t expected_queue);
 
 #ifdef __ANDROID__
 /*!
