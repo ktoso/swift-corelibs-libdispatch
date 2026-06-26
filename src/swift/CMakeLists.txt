@@ -12,6 +12,7 @@ add_library(swiftDispatch
   IO.swift
   Private.swift
   Queue.swift
+  Queue+Serial.swift
   Source.swift
   Time.swift
   Wrapper.swift)

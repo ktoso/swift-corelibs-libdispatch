@@ -248,6 +248,15 @@ static inline void _swift_dispatch_release(dispatch_object_t object) {
   dispatch_release(object);
 }
 
+// SPI used by Swift Concurrency runtime to implement
+// SerialExecutor.isIsolatingCurrentContext
+extern bool dispatch_verify_current_queue_4swiftonly(dispatch_queue_t q);
+
+static inline bool
+_swift_dispatch_verify_current_queue_4swiftonly(dispatch_queue_t q) {
+  return dispatch_verify_current_queue_4swiftonly(q);
+}
+
 #ifdef __cplusplus
 } // extern "C"
 #endif
